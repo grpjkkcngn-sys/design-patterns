@@ -1,0 +1,57 @@
+{
+  "feature_order": [
+    "OverallQual",
+    "GrLivArea",
+    "FirstFlrSF",
+    "TotalBsmtSF",
+    "GarageCars",
+    "YearBuilt",
+    "YrSold",
+    "FullBath",
+    "TotRmsAbvGrd",
+    "Neighborhood",
+    "KitchenQual",
+    "CentralAir"
+  ],
+  "categorical_values": {
+    "KitchenQual": [
+      "Ex",
+      "Gd",
+      "TA",
+      "Fa",
+      "Po"
+    ],
+    "CentralAir": [
+      "Y",
+      "N"
+    ],
+    "Neighborhood": [
+      "Blmngtn",
+      "BrDale",
+      "BrkSide",
+      "ClearCr",
+      "CollgCr",
+      "Crawfor",
+      "Edwards",
+      "Gilbert",
+      "IDOTRR",
+      "Mitchel",
+      "NAmes",
+      "NWAmes",
+      "NoRidge",
+      "NridgHt",
+      "OldTown",
+      "SWISU",
+      "Sawyer",
+      "SawyerW",
+      "Somerst",
+      "StoneBr",
+      "Timber",
+      "Other"
+    ]
+  },
+  "derived_features": [
+    "TotalSF",
+    "HouseAge"
+  ]
+}

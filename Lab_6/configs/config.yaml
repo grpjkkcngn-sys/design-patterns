@@ -1,0 +1,22 @@
+random_state: 42
+split:
+  test_size: 0.30
+  val_test_ratio: 0.50
+
+preprocessing:
+  rare_category_min_freq: 0.01
+
+features:
+  selected_k: 15
+
+model:
+  name: "random_forest"
+  scaler: "none"
+  params:
+    n_estimators: 200
+    max_depth: 10
+    random_state: 42
+
+artifacts:
+  dir: "artifacts"
+  version: "v1"

@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "trained_at": "2026-12-03T21:23:14Z",
+  "model": "random_forest",
+  "scaler": "none",
+  "selected_features": 15,
+  "metrics_train": {
+    "mae": 10010.49,
+    "rmse": 15011.01,
+    "r2": 0.9626
+  },
+  "metrics_val": {
+    "mae": 17425.64,
+    "rmse": 25428.03,
+    "r2": 0.8971
+  },
+  "metrics_test": {
+    "mae": 17945.42,
+    "rmse": 27575.41,
+    "r2": 0.9001
+  },
+  "sklearn_version": "1.6.1"
+}
