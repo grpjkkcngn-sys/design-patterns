@@ -1,0 +1,33 @@
+{
+  "Port 0": {
+    "lat": 100.0,
+    "lon": 200.0,
+    "basic_container": [],
+    "heavy_container": [
+      1
+    ],
+    "refrigerated_container": [],
+    "liquid_container": [
+      3
+    ]
+  },
+  "Port 1": {
+    "lat": 100.0,
+    "lon": 210.0,
+    "basic_container": [
+      0
+    ],
+    "heavy_container": [],
+    "refrigerated_container": [],
+    "liquid_container": [],
+    "ship_0": {
+      "fuel_left": 325900.0,
+      "basic_container": [],
+      "heavy_container": [],
+      "refrigerated_container": [
+        2
+      ],
+      "liquid_container": []
+    }
+  }
+}
