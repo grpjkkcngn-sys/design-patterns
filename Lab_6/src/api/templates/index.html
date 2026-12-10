@@ -367,7 +367,7 @@
         FirstFlrSF: grLivSqFt * 0.65,
         TotalBsmtSF: bsmtSqFt,
         GarageCars: parseFloat(form.elements.GarageCars.value),
-        YearBuilt: rawYearBuilt,
+        YearBuilt: Math.min(2010, Math.max(1800, rawYearBuilt)),
         YrSold: 2010,
         FullBath: parseInt(form.elements.FullBath.value, 10),
         TotRmsAbvGrd: parseInt(form.elements.TotRmsAbvGrd.value, 10),

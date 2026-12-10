@@ -7,13 +7,15 @@ preprocessing:
   rare_category_min_freq: 0.01
 
 features:
-  selected_k: "all"
+  selected_k: 15
 
 model:
-  name: "ridge"
-  scaler: "standard"
+  name: "random_forest"
+  scaler: "none"
   params:
-    alpha: 10.0
+    n_estimators: 200
+    max_depth: 10
+    random_state: 42
 
 artifacts:
   dir: "artifacts"
