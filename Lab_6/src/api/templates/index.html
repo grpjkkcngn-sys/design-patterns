@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Оцінка вартості будинку — Ames Housing</title>
+  <title>Оцінка вартості будинку</title>
   <style>
     :root {
       --bg: #f7f4ee;
@@ -230,7 +230,7 @@
   <div class="page">
     <header class="header">
       <h1 class="title">Оцінка вартості будинку</h1>
-      <p class="meta" id="model-meta">Ames Housing · Завантаження параметрів моделі</p>
+      <p class="meta" id="model-meta">Львів · Завантаження параметрів моделі</p>
     </header>
 
     <div class="layout">
@@ -239,37 +239,31 @@
           <h2 class="section-title">Площа та планування</h2>
           <div class="fields">
             <label>Житлова площа, м²
-              <input type="number" name="GrLivArea" min="1" step="any" value="159" required />
-            </label>
-            <label>Площа 1-го поверху, м²
-              <input type="number" name="FirstFlrSF" min="0" step="any" value="80" required />
+              <input type="number" name="GrLivArea" min="1" step="any" value="150" required />
             </label>
             <label>Площа підвалу, м²
-              <input type="number" name="TotalBsmtSF" min="0" step="any" value="80" required />
+              <input type="number" name="TotalBsmtSF" min="0" step="any" value="60" required />
             </label>
-            <label>Кількість кімнат над землею
-              <input type="number" name="TotRmsAbvGrd" min="0" value="8" required />
+            <label>Кількість кімнат
+              <input type="number" name="TotRmsAbvGrd" min="1" value="5" required />
             </label>
-            <label>Повні ванні кімнати
+            <label>Санвузли
               <input type="number" name="FullBath" min="0" value="2" required />
             </label>
             <label>Місткість гаража, авто
-              <input type="number" name="GarageCars" min="0" step="1" value="2" required />
+              <input type="number" name="GarageCars" min="0" step="1" value="1" required />
             </label>
           </div>
         </div>
 
         <div class="section">
-          <h2 class="section-title">Стан та роки</h2>
+          <h2 class="section-title">Стан та рік</h2>
           <div class="fields">
             <label>Загальна якість, 1–10
               <input type="number" name="OverallQual" min="1" max="10" value="7" required />
             </label>
-            <label>Рік побудови, 1800–2010
-              <input type="number" name="YearBuilt" min="1800" max="2010" value="2003" required />
-            </label>
-            <label>Рік продажу, 2006–2010
-              <input type="number" name="YrSold" min="2006" max="2010" value="2008" required />
+            <label>Рік побудови, 1950–2025
+              <input type="number" name="YearBuilt" min="1950" max="2025" value="2010" required />
             </label>
           </div>
         </div>
@@ -278,21 +272,28 @@
           <h2 class="section-title">Локація й оздоблення</h2>
           <div class="fields">
             <label>Район міста
-              <input type="text" name="Neighborhood" value="CollgCr" required />
+              <select name="Neighborhood">
+                <option value="CollgCr" selected>Франківський</option>
+                <option value="Gilbert">Шевченківський</option>
+                <option value="OldTown">Залізничний</option>
+                <option value="NAmes">Сихівський</option>
+                <option value="Crawfor">Личаківський</option>
+                <option value="NoRidge">Галицький</option>
+              </select>
             </label>
             <label>Якість кухні
               <select name="KitchenQual">
-                <option value="Ex">Ex — Відмінна</option>
-                <option value="Gd" selected>Gd — Добра</option>
-                <option value="TA">TA — Середня</option>
-                <option value="Fa">Fa — Задовільна</option>
-                <option value="Po">Po — Погана</option>
+                <option value="Ex">Відмінна</option>
+                <option value="Gd" selected>Добра</option>
+                <option value="TA">Середня</option>
+                <option value="Fa">Задовільна</option>
+                <option value="Po">Погана</option>
               </select>
             </label>
             <label>Центральне кондиціонування
               <select name="CentralAir">
-                <option value="Y" selected>Так (Y)</option>
-                <option value="N">Ні (N)</option>
+                <option value="Y" selected>Так</option>
+                <option value="N">Ні</option>
               </select>
             </label>
           </div>
@@ -311,11 +312,11 @@
         <div class="derived-list">
           <div class="derived-row">
             <span>Сумарна площа</span>
-            <strong id="derived-total-sf">160 м²</strong>
+            <strong id="derived-total-sf">210 м²</strong>
           </div>
           <div class="derived-row">
-            <span>Вік на момент продажу</span>
-            <strong id="derived-house-age">5 років</strong>
+            <span>Вік будинку</span>
+            <strong id="derived-house-age">16 років</strong>
           </div>
         </div>
       </aside>
@@ -330,18 +331,15 @@
     const houseAgeEl = document.getElementById("derived-house-age");
 
     const SQ_FT_PER_SQ_M = 10.7639;
-    const intFields = new Set(["OverallQual", "YearBuilt", "YrSold", "FullBath", "TotRmsAbvGrd"]);
-    const areaFields = new Set(["GrLivArea", "FirstFlrSF", "TotalBsmtSF"]);
-    const floatFields = new Set(["GarageCars"]);
+    const CURRENT_YEAR = new Date().getFullYear();
 
     function updateDerivedPreview() {
-      const firstFlr = parseFloat(form.elements.FirstFlrSF.value) || 0;
+      const livArea = parseFloat(form.elements.GrLivArea.value) || 0;
       const bsmt = parseFloat(form.elements.TotalBsmtSF.value) || 0;
-      const yrSold = parseInt(form.elements.YrSold.value, 10) || 0;
-      const yrBuilt = parseInt(form.elements.YearBuilt.value, 10) || 0;
+      const yrBuilt = parseInt(form.elements.YearBuilt.value, 10) || CURRENT_YEAR;
 
-      totalSfEl.textContent = `${Math.round(firstFlr + bsmt).toLocaleString("uk-UA")} м²`;
-      houseAgeEl.textContent = `${Math.max(0, yrSold - yrBuilt)} років`;
+      totalSfEl.textContent = `${Math.round(livArea + bsmt).toLocaleString("uk-UA")} м²`;
+      houseAgeEl.textContent = `${Math.max(0, CURRENT_YEAR - yrBuilt)} років`;
     }
 
     form.addEventListener("input", updateDerivedPreview);
@@ -359,20 +357,24 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const formData = new FormData(form);
-      const payload = {};
+      const grLivSqFt = parseFloat(form.elements.GrLivArea.value) * SQ_FT_PER_SQ_M;
+      const bsmtSqFt = parseFloat(form.elements.TotalBsmtSF.value) * SQ_FT_PER_SQ_M;
+      const rawYearBuilt = parseInt(form.elements.YearBuilt.value, 10);
 
-      for (const [key, value] of formData.entries()) {
-        if (intFields.has(key)) {
-          payload[key] = parseInt(value, 10);
-        } else if (areaFields.has(key)) {
-          payload[key] = parseFloat(value) * SQ_FT_PER_SQ_M;
-        } else if (floatFields.has(key)) {
-          payload[key] = parseFloat(value);
-        } else {
-          payload[key] = value;
-        }
-      }
+      const payload = {
+        OverallQual: parseInt(form.elements.OverallQual.value, 10),
+        GrLivArea: grLivSqFt,
+        FirstFlrSF: grLivSqFt * 0.65,
+        TotalBsmtSF: bsmtSqFt,
+        GarageCars: parseFloat(form.elements.GarageCars.value),
+        YearBuilt: Math.min(2010, Math.max(1800, rawYearBuilt)),
+        YrSold: 2010,
+        FullBath: parseInt(form.elements.FullBath.value, 10),
+        TotRmsAbvGrd: parseInt(form.elements.TotRmsAbvGrd.value, 10),
+        Neighborhood: form.elements.Neighborhood.value,
+        KitchenQual: form.elements.KitchenQual.value,
+        CentralAir: form.elements.CentralAir.value,
+      };
 
       try {
         const res = await fetch("/predict", {
