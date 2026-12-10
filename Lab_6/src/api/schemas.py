@@ -11,7 +11,7 @@ class HouseFeatures(BaseModel):
     FirstFlrSF: float = Field(ge=0)
     TotalBsmtSF: float = Field(ge=0)
     GarageCars: float = Field(ge=0)
-    YearBuilt: int = Field(ge=1800, le=2010)
+    YearBuilt: int = Field(ge=1800, le=2025)
     YrSold: int = Field(ge=2006, le=2010)
     FullBath: int = Field(ge=0)
     TotRmsAbvGrd: int = Field(ge=0)

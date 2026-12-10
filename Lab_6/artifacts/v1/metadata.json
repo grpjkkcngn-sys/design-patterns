@@ -1,23 +1,23 @@
 {
   "version": "v1",
-  "trained_at": "2026-12-03T21:23:14Z",
-  "model": "random_forest",
-  "scaler": "none",
-  "selected_features": 15,
+  "trained_at": "2026-12-10T19:24:39Z",
+  "model": "ridge",
+  "scaler": "standard",
+  "selected_features": "all",
   "metrics_train": {
-    "mae": 10010.49,
-    "rmse": 15011.01,
-    "r2": 0.9626
+    "mae": 21108.96,
+    "rmse": 33838.7,
+    "r2": 0.8097
   },
   "metrics_val": {
-    "mae": 17425.64,
-    "rmse": 25428.03,
-    "r2": 0.8971
+    "mae": 19636.72,
+    "rmse": 27547.69,
+    "r2": 0.8792
   },
   "metrics_test": {
-    "mae": 17945.42,
-    "rmse": 27575.41,
-    "r2": 0.9001
+    "mae": 22576.53,
+    "rmse": 37249.84,
+    "r2": 0.8177
   },
   "sklearn_version": "1.6.1"
 }
