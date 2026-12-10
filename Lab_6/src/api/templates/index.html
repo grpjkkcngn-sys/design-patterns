@@ -238,14 +238,14 @@
         <div class="section">
           <h2 class="section-title">Площа та планування</h2>
           <div class="fields">
-            <label>Житлова площа, кв. фути
-              <input type="number" name="GrLivArea" min="1" step="any" value="1710" required />
+            <label>Житлова площа, м²
+              <input type="number" name="GrLivArea" min="1" step="any" value="159" required />
             </label>
-            <label>Площа 1-го поверху, кв. фути
-              <input type="number" name="FirstFlrSF" min="0" step="any" value="856" required />
+            <label>Площа 1-го поверху, м²
+              <input type="number" name="FirstFlrSF" min="0" step="any" value="80" required />
             </label>
-            <label>Площа підвалу, кв. фути
-              <input type="number" name="TotalBsmtSF" min="0" step="any" value="856" required />
+            <label>Площа підвалу, м²
+              <input type="number" name="TotalBsmtSF" min="0" step="any" value="80" required />
             </label>
             <label>Кількість кімнат над землею
               <input type="number" name="TotRmsAbvGrd" min="0" value="8" required />
@@ -310,8 +310,8 @@
 
         <div class="derived-list">
           <div class="derived-row">
-            <span>Сумарна площа (TotalSF)</span>
-            <strong id="derived-total-sf">1 712 кв. футів</strong>
+            <span>Сумарна площа</span>
+            <strong id="derived-total-sf">160 м²</strong>
           </div>
           <div class="derived-row">
             <span>Вік на момент продажу</span>
@@ -329,8 +329,10 @@
     const totalSfEl = document.getElementById("derived-total-sf");
     const houseAgeEl = document.getElementById("derived-house-age");
 
+    const SQ_FT_PER_SQ_M = 10.7639;
     const intFields = new Set(["OverallQual", "YearBuilt", "YrSold", "FullBath", "TotRmsAbvGrd"]);
-    const floatFields = new Set(["GrLivArea", "FirstFlrSF", "TotalBsmtSF", "GarageCars"]);
+    const areaFields = new Set(["GrLivArea", "FirstFlrSF", "TotalBsmtSF"]);
+    const floatFields = new Set(["GarageCars"]);
 
     function updateDerivedPreview() {
       const firstFlr = parseFloat(form.elements.FirstFlrSF.value) || 0;
@@ -338,7 +340,7 @@
       const yrSold = parseInt(form.elements.YrSold.value, 10) || 0;
       const yrBuilt = parseInt(form.elements.YearBuilt.value, 10) || 0;
 
-      totalSfEl.textContent = `${Math.round(firstFlr + bsmt).toLocaleString("uk-UA")} кв. футів`;
+      totalSfEl.textContent = `${Math.round(firstFlr + bsmt).toLocaleString("uk-UA")} м²`;
       houseAgeEl.textContent = `${Math.max(0, yrSold - yrBuilt)} років`;
     }
 
@@ -363,6 +365,8 @@
       for (const [key, value] of formData.entries()) {
         if (intFields.has(key)) {
           payload[key] = parseInt(value, 10);
+        } else if (areaFields.has(key)) {
+          payload[key] = parseFloat(value) * SQ_FT_PER_SQ_M;
         } else if (floatFields.has(key)) {
           payload[key] = parseFloat(value);
         } else {
