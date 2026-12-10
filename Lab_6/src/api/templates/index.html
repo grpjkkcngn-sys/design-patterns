@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Оцінка вартості будинку — Ames Housing</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f7fa;
+      color: #1f2937;
+      margin: 0;
+      padding: 32px 16px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 28px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+    .subtitle {
+      margin: 0 0 20px;
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+      font-weight: 600;
+      gap: 5px;
+    }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 11px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .result {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 6px;
+      display: none;
+      font-size: 15px;
+    }
+    .result.ok {
+      display: block;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    .result.err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Оцінка вартості будинку</h1>
+    <p class="subtitle" id="model-meta">Введіть параметри будинку для прогнозу ціни через API</p>
+
+    <form id="predict-form">
+      <div class="grid">
+        <label>Загальна якість (1–10)
+          <input type="number" name="OverallQual" min="1" max="10" value="7" required />
+        </label>
+        <label>Житлова площа, кв. фути
+          <input type="number" name="GrLivArea" min="1" step="any" value="1710" required />
+        </label>
+        <label>Площа 1-го поверху, кв. фути
+          <input type="number" name="FirstFlrSF" min="0" step="any" value="856" required />
+        </label>
+        <label>Площа підвалу, кв. фути
+          <input type="number" name="TotalBsmtSF" min="0" step="any" value="856" required />
+        </label>
+        <label>Місткість гаража (авто)
+          <input type="number" name="GarageCars" min="0" step="1" value="2" required />
+        </label>
+        <label>Рік побудови (1800–2010)
+          <input type="number" name="YearBuilt" min="1800" max="2010" value="2003" required />
+        </label>
+        <label>Рік продажу (2006–2010)
+          <input type="number" name="YrSold" min="2006" max="2010" value="2008" required />
+        </label>
+        <label>Повні ванні кімнати
+          <input type="number" name="FullBath" min="0" value="2" required />
+        </label>
+        <label>Кількість кімнат над землею
+          <input type="number" name="TotRmsAbvGrd" min="0" value="8" required />
+        </label>
+        <label>Район міста
+          <input type="text" name="Neighborhood" value="CollgCr" required />
+        </label>
+        <label>Якість кухні
+          <select name="KitchenQual">
+            <option value="Ex">Ex (Відмінна)</option>
+            <option value="Gd" selected>Gd (Добра)</option>
+            <option value="TA">TA (Середня)</option>
+            <option value="Fa">Fa (Задовільна)</option>
+            <option value="Po">Po (Погана)</option>
+          </select>
+        </label>
+        <label>Центральне кондиціонування
+          <select name="CentralAir">
+            <option value="Y" selected>Так (Y)</option>
+            <option value="N">Ні (N)</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit">Розрахувати ціну</button>
+    </form>
+
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    const intFields = new Set(["OverallQual", "YearBuilt", "YrSold", "FullBath", "TotRmsAbvGrd"]);
+    const floatFields = new Set(["GrLivArea", "FirstFlrSF", "TotalBsmtSF", "GarageCars"]);
+
+    fetch("/model/info")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((info) => {
+        if (info) {
+          document.getElementById("model-meta").textContent =
+            `Активна модель: ${info.model} (${info.version}), тестовий R² = ${info.metrics_test.r2}`;
+        }
+      })
+      .catch(() => {});
+
+    document.getElementById("predict-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const resultBox = document.getElementById("result");
+      const formData = new FormData(e.target);
+      const payload = {};
+
+      for (const [key, value] of formData.entries()) {
+        if (intFields.has(key)) {
+          payload[key] = parseInt(value, 10);
+        } else if (floatFields.has(key)) {
+          payload[key] = parseFloat(value);
+        } else {
+          payload[key] = value;
+        }
+      }
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          resultBox.className = "result err";
+          resultBox.textContent = `Помилка (${res.status}): ${JSON.stringify(data.detail || data)}`;
+          return;
+        }
+
+        const formatted = Number(data.prediction).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+        resultBox.className = "result ok";
+        resultBox.textContent = `Прогнозована вартість: $${formatted} ${data.currency} (модель ${data.model_version})`;
+      } catch (err) {
+        resultBox.className = "result err";
+        resultBox.textContent = "Не вдалося з'єднатися із сервером.";
+      }
+    });
+  </script>
+</body>
+</html>

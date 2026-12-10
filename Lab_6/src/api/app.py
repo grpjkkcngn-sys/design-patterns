@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Optional
 
 from fastapi import Depends, FastAPI
+from fastapi.responses import HTMLResponse
 
 from src.api.deps import get_optional_service, get_service
 from src.api.schemas import (
@@ -17,6 +19,12 @@ from src.api.schemas import (
 from src.services.prediction_service import PredictionService
 
 app = FastAPI(title="Ames Housing Price Prediction API", version="1.0.0")
+INDEX_HTML_PATH = Path(__file__).resolve().parent / "templates" / "index.html"
+
+
+@app.get("/", response_class=HTMLResponse)
+def home() -> HTMLResponse:
+    return HTMLResponse(INDEX_HTML_PATH.read_text(encoding="utf-8"))
 
 
 @app.get("/health", response_model=HealthResponse)

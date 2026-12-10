@@ -177,6 +177,12 @@ class TestFastAPIEndpoints(unittest.TestCase):
     def tearDown(self) -> None:
         app.dependency_overrides.clear()
 
+    def test_home_page_returns_html_form(self) -> None:
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("text/html", resp.headers["content-type"])
+        self.assertIn("predict-form", resp.text)
+
     def test_health_model_info_and_features(self) -> None:
         health_resp = self.client.get("/health")
         self.assertEqual(health_resp.status_code, 200)

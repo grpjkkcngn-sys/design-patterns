@@ -32,7 +32,7 @@ pip install -r requirements.txt
 # Навчання моделі та збереження артефактів у artifacts/v1/
 python3 -m src.pipeline.trainer
 
-# Запуск вебсервісу (Swagger UI: http://127.0.0.1:8000/docs)
+# Запуск вебсервісу (Вебформа: http://127.0.0.1:8000/, Swagger UI: http://127.0.0.1:8000/docs)
 uvicorn src.api.app:app --reload
 
 # Запуск тестів
